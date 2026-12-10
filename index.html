@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#092522">
+<title>Our Christmas Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f3d48d;--cream:#fff5e4;--muted:#c8d7ce}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#092522;color:var(--cream)}
+body{font-family:"Be Vietnam Pro",sans-serif;overflow-x:hidden;background:radial-gradient(ellipse at 50% 38%,#17483d 0,#0c302b 43%,#071c1d 100%)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.flake{position:absolute;top:-18px;color:#fff;opacity:.7;text-shadow:0 0 8px #fff;animation:fall linear infinite}
+header{position:relative;z-index:2;display:block;width:100%;text-align:center;padding:34px 16px 8px;min-height:155px}
+.eyebrow{font:600 10px/1.5 "Be Vietnam Pro",sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 clamp(46px,8vw,86px)/.98 "Cormorant Garamond",Georgia,serif;letter-spacing:-.035em;margin:17px 0 12px}
+h1 em{color:var(--gold);font-weight:400}
+.intro{font:300 clamp(13px,2vw,15px)/1.9 "Be Vietnam Pro",sans-serif;color:#d3ded5;margin:0 auto;max-width:560px}
+main{position:relative;z-index:2;width:100%;padding:0 12px 38px;display:block}
+.scene-wrap{width:100%;max-width:1100px;margin:0 auto;position:relative;left:auto;right:auto;display:flex;flex-direction:column;align-items:center}
+#tree3d{width:100%;max-width:1000px;height:clamp(430px,55vw,560px);display:block;outline:none;margin:0 auto;touch-action:pan-y}
+.tree-caption{text-align:center;width:100%;margin-top:-3px;color:#a9c0b2;font:300 11px "Be Vietnam Pro",sans-serif;letter-spacing:.06em}
+.parcels{width:min(720px,96vw);min-height:85px;margin:10px auto 0;display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:10px;padding:0 12px}
+.gift{position:relative;width:70px;height:60px;border:0;background:none;cursor:pointer;filter:drop-shadow(0 5px 5px #0006);animation:pop .55s cubic-bezier(.2,.9,.2,1.2) both;transition:transform .2s}
+.gift:hover{transform:translateY(-6px) rotate(-4deg)}
+.gift .body{position:absolute;left:5px;bottom:0;width:60px;height:42px;background:var(--c);border-radius:3px}
+.gift .lid{position:absolute;left:1px;top:10px;width:68px;height:13px;background:var(--l);border-radius:3px}
+.gift .ribbon{position:absolute;left:31px;top:10px;width:8px;height:42px;background:#f2d68f}
+.gift .bow{position:absolute;left:25px;top:0;width:22px;height:14px;border:4px solid #f2d68f;border-radius:80% 20%;transform:rotate(20deg)}
+.count{font:300 11px "Be Vietnam Pro",sans-serif;color:#b8cbbf;text-align:center;min-height:18px;margin:4px 0 0}
+.add{display:block;margin:18px auto 0;border:1px solid #f3d48d99;background:#f3d48d12;color:var(--gold);border-radius:30px;padding:13px 24px;cursor:pointer;font:500 10px "Be Vietnam Pro",sans-serif;letter-spacing:.14em;transition:.2s}
+.add:hover{background:#f3d48d25;box-shadow:0 0 24px #f3d48d22;transform:translateY(-2px)}
+.modal{display:none;position:fixed;inset:0;z-index:10;background:#020d0dcc;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex;animation:fade .2s}
+.panel{width:min(440px,100%);background:linear-gradient(145deg,#173d35,#0a2423);border:1px solid #e9ce8a66;border-radius:18px;padding:25px;box-shadow:0 20px 70px #0009}
+.panel h2{font:400 31px "Cormorant Garamond",serif;color:var(--gold);margin:0 0 5px}
+.panel p{font:300 13px/1.7 "Be Vietnam Pro",sans-serif;color:#c8d6cc;margin:0 0 16px}
+label{display:block;font:500 11px "Be Vietnam Pro",sans-serif;color:#f1e5ce;margin:13px 0 7px}
+input,textarea{width:100%;padding:12px 13px;border:1px solid #c6b47b55;border-radius:10px;background:#061a1a99;color:#fff8e8;font:400 13px "Be Vietnam Pro",sans-serif;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:115px;resize:vertical;line-height:1.7}
+.actions{display:flex;gap:10px;margin-top:15px}.actions button{flex:1;padding:12px;border-radius:25px;cursor:pointer;font:500 10px "Be Vietnam Pro",sans-serif;letter-spacing:.08em}
+.send{border:0;background:var(--gold);color:#172b23}.cancel{border:1px solid #e9ce8a66;background:transparent;color:#eee1c8}
+.status{font:11px "Be Vietnam Pro",sans-serif;color:var(--gold);min-height:18px;margin-top:10px}
+footer{text-align:center;padding:8px 10px 24px;color:#789187;font:500 9px "Be Vietnam Pro",sans-serif;letter-spacing:.25em}
+@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:translateY(-35px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:520px){header{padding:26px 14px 6px;min-height:145px}h1{margin-top:14px}.intro{max-width:340px}#tree3d{height:440px}.parcels{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<header>
+  <div class="eyebrow">A place for your Christmas wishes</div>
+  <h1>Our <em>Christmas Tree</em></h1>
+  <p class="intro">Mỗi lời nhắn là một món quà nhỏ.<br>Hãy gửi điều bạn muốn nhắn nhủ nhé. ✨</p>
+</header>
+<main>
+  <section class="scene-wrap">
+    <canvas id="tree3d" aria-label="Cây thông Giáng Sinh 3D"></canvas>
+    <div class="tree-caption">CHẠM VÀO NÚT BÊN DƯỚI ĐỂ TREO MỘT LỜI CHÚC</div>
+    <div class="parcels" id="parcels"></div>
+    <div class="count" id="count">Chưa có lời nhắn nào — hãy là người đầu tiên!</div>
+    <button class="add" id="open">＋ THÊM LỜI NHẮN</button>
+  </section>
+</main>
+<footer>MADE WITH WARM WISHES · CHRISTMAS SEASON</footer>
+<div class="modal" id="modal">
+ <form class="panel" id="form">
+  <h2>Gửi một lời nhắn 💌</h2>
+  <p>Viết điều bạn muốn gửi gắm. Bạn có thể để trống tên để gửi ẩn danh.</p>
+  <label for="name">Tên (không bắt buộc)</label><input id="name" maxlength="40" placeholder="Ẩn danh">
+  <label for="message">Lời nhắn</label><textarea id="message" maxlength="500" required placeholder="Chúc mọi người một mùa Giáng Sinh an lành..."></textarea>
+  <div class="actions"><button type="button" class="cancel" id="cancel">ĐỂ SAU</button><button class="send" id="send">GỬI LỜI NHẮN</button></div>
+  <div class="status" id="status"></div>
+ </form>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// Supabase: điền Project URL và anon/public key. Không bao giờ dùng service_role key ở trình duyệt.
+const SUPABASE_URL = "https://mepzhuupnbbgqplsvzlvh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_rJoi9OZsjy_RkPmnAcdiUQ_8Ip2075-";
+const backendReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
+
+const canvas = document.querySelector('#tree3d');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34,canvas.clientWidth/canvas.clientHeight,.1,100);
+camera.position.set(0,3.0,14.2);
+camera.lookAt(0,1.0,0);
+
+const ambient = new THREE.AmbientLight(0xc5e5d7,1.8); scene.add(ambient);
+const key = new THREE.PointLight(0xffd98a,100,32); key.position.set(4,7,7); scene.add(key);
+const fill = new THREE.PointLight(0x69b99a,55,28); fill.position.set(-5,3,4); scene.add(fill);
+const rim = new THREE.PointLight(0x8ad9b1,38,22); rim.position.set(0,4,-5); scene.add(rim);
+
+const treeGroup = new THREE.Group(); scene.add(treeGroup);
+const greenMats = [
+ new THREE.MeshStandardMaterial({color:0x12603d,roughness:.9}),
+ new THREE.MeshStandardMaterial({color:0x187149,roughness:.88}),
+ new THREE.MeshStandardMaterial({color:0x1c7950,roughness:.86})
+];
+function cone(radius,height,y,mat,segments=72){
+ const mesh=new THREE.Mesh(new THREE.ConeGeometry(radius,height,segments,1),mat);
+ mesh.position.y=y; mesh.castShadow=true; mesh.receiveShadow=true;
+ treeGroup.add(mesh); return mesh;
+}
+// Three clearly separated, overlapping bough tiers create a fuller fir silhouette.
+cone(2.25,2.85,0.05,greenMats[0]);
+cone(1.78,2.55,1.12,greenMats[1]);
+cone(1.30,2.25,2.12,greenMats[2]);
+
+// Short branch-like skirts add a more organic layered outline.
+const branchMat=new THREE.MeshStandardMaterial({color:0x0e5738,roughness:.95});
+for(let tier=0;tier<3;tier++){
+ const y=[-0.65,0.45,1.48][tier], r=[1.95,1.52,1.08][tier];
+ for(let j=0;j<9;j++){
+  const a=j*Math.PI*2/9+tier*.22;
+  const twig=new THREE.Mesh(new THREE.ConeGeometry(.42,.9,5),branchMat);
+  twig.position.set(Math.cos(a)*r,y,Math.sin(a)*r);
+  twig.rotation.z=Math.cos(a)*-.35;
+  twig.rotation.x=Math.sin(a)*.35;
+  treeGroup.add(twig);
+ }
+}
+const trunk = new THREE.Mesh(
+ new THREE.CylinderGeometry(.25,.32,.95,20),
+ new THREE.MeshStandardMaterial({color:0x795235,roughness:1})
+);
+trunk.position.y=-1.55; trunk.castShadow=true; treeGroup.add(trunk);
+
+// Warm luminous star.
+const star = new THREE.Mesh(
+ new THREE.OctahedronGeometry(.30,1),
+ new THREE.MeshStandardMaterial({color:0xffdf91,emissive:0xffbf50,emissiveIntensity:2.5,metalness:.25,roughness:.22})
+);
+star.position.set(0,3.28,0); treeGroup.add(star);
+const starGlow = new THREE.PointLight(0xffd77b,25,6); starGlow.position.copy(star.position); treeGroup.add(starGlow);
+
+// Spiral string lights with a little depth variation.
+const bulbColors=[0xffd36d,0xfff0c0,0xd96e5c,0x9ad5b2];
+for(let i=0;i<54;i++){
+ const t=i/53, y=-1.05+t*4.0, radius=2.0*(1-t)+.07;
+ const a=t*Math.PI*10;
+ const bulb=new THREE.Mesh(
+  new THREE.SphereGeometry(.058,14,12),
+  new THREE.MeshStandardMaterial({color:bulbColors[i%4],emissive:bulbColors[i%4],emissiveIntensity:2.0,roughness:.25})
+ );
+ bulb.position.set(Math.cos(a)*radius,y,Math.sin(a)*radius); treeGroup.add(bulb);
+}
+
+// Shiny baubles distributed across the visible front and sides.
+for(let i=0;i<23;i++){
+ const t=.10+(i%8)/9, a=i*2.399, r=2.03*(1-t)+.09;
+ const color=[0xc95b50,0xd8b15f,0xe9e3c8,0x6ea98b][i%4];
+ const ball=new THREE.Mesh(
+  new THREE.SphereGeometry(.105,20,16),
+  new THREE.MeshStandardMaterial({color,metalness:.58,roughness:.2})
+ );
+ ball.position.set(Math.cos(a)*r,-1.05+t*4.0,Math.sin(a)*r); treeGroup.add(ball);
+}
+
+// Soft snow base.
+const ground=new THREE.Mesh(
+ new THREE.CylinderGeometry(2.35,2.48,.12,64),
+ new THREE.MeshStandardMaterial({color:0xcbded1,roughness:.96})
+);
+ground.position.y=-2.08; treeGroup.add(ground);
+
+// Distant snow particles.
+const snowGeo=new THREE.BufferGeometry(), snowPos=[];
+for(let i=0;i<260;i++) snowPos.push((Math.random()-.5)*12,Math.random()*8-2,(Math.random()-.5)*9);
+snowGeo.setAttribute('position',new THREE.Float32BufferAttribute(snowPos,3));
+const snowPts=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.035,transparent:true,opacity:.72}));
+scene.add(snowPts);
+
+treeGroup.position.y=-.05;
+let pointerX=0;
+canvas.addEventListener('pointermove',e=>{
+ const r=canvas.getBoundingClientRect();
+ pointerX=((e.clientX-r.left)/r.width-.5)*.16;
+});
+function resize(){
+ const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(w,h,false);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ camera.lookAt(0,1.0,0);
+}
+if(window.ResizeObserver){new ResizeObserver(resize).observe(canvas)}
+window.addEventListener('resize',resize);
+resize();
+const clock=new THREE.Clock();
+function animate(){
+ const t=clock.getElapsedTime();
+ treeGroup.rotation.y=Math.sin(t*.2)*.07+pointerX;
+ star.rotation.y=t*.55;
+ star.scale.setScalar(1+Math.sin(t*2.4)*.055);
+ snowPts.rotation.y=t*.012;
+ renderer.render(scene,camera);
+ requestAnimationFrame(animate);
+}
+animate();
+
+// DOM snowfall.
+const snow=document.querySelector('#snow');
+for(let i=0;i<(innerWidth<600?34:62);i++){
+ const f=document.createElement('span');f.className='flake';f.textContent=Math.random()>.8?'✧':'·';
+ f.style.left=Math.random()*100+'%';f.style.fontSize=(7+Math.random()*10)+'px';
+ f.style.animationDuration=(8+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';
+ f.style.setProperty('--drift',(-45+Math.random()*90)+'px');snow.append(f);
+}
+const modal=document.querySelector('#modal'),status=document.querySelector('#status');
+document.querySelector('#open').onclick=()=>{modal.classList.add('open');status.textContent='';document.querySelector('#message').focus()};
+document.querySelector('#cancel').onclick=()=>modal.classList.remove('open');
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+let total=0;
+function addGift(name,message){
+ const b=document.createElement('button');b.type='button';b.className='gift';
+ b.style.setProperty('--c',['#a94343','#315f50','#b78b43','#536d83','#854c72'][total%5]);
+ b.style.setProperty('--l',['#ce6258','#4c846d','#d0a65a','#718da5','#a96891'][total%5]);
+ b.innerHTML='<i class="lid"></i><i class="body"></i><i class="ribbon"></i><i class="bow"></i>';
+ b.setAttribute('aria-label','Mở lời nhắn');
+ b.onclick=()=>alert((name||'Một người bạn ẩn danh')+' gửi lời nhắn:\\n\\n'+message);
+ document.querySelector('#parcels').append(b);total++;
+ document.querySelector('#count').textContent=total+' món quà lời nhắn đang nằm dưới gốc cây 🎁';
+}
+document.querySelector('#form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=document.querySelector('#name').value.trim(),message=document.querySelector('#message').value.trim();
+ if(message.length<2){status.textContent='Lời nhắn cần ít nhất 2 ký tự.';return}
+ const send=document.querySelector('#send');send.disabled=true;status.textContent='Đang gửi...';
+ try{
+  if(!backendReady)throw new Error('Chưa kết nối Supabase. Xem README để bật lưu trực tuyến.');
+  const res=await fetch(SUPABASE_URL+'/rest/v1/wishes',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({sender_name:name||null,message})});
+  if(!res.ok)throw new Error('Không lưu được lời nhắn (HTTP '+res.status+'). Kiểm tra cấu hình Supabase.');
+  addGift(name,message);e.target.reset();modal.classList.remove('open');
+ }catch(err){status.textContent=err.message}
+ finally{send.disabled=false}
+});
+</script>
+</body></html>
